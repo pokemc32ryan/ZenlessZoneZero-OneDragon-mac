@@ -10,7 +10,8 @@ from cv2.typing import MatLike
 from pynput import keyboard
 
 from one_dragon.base.controller.controller_base import ControllerBase
-from one_dragon.base.controller.macos_vhid import MacVirtualHIDMouse
+from one_dragon.base.controller import platform_factory
+from one_dragon.base.controller.mac.macos_vhid import MacVirtualHIDMouse
 from one_dragon.base.controller.pc_button import pc_button_utils
 from one_dragon.base.controller.pc_button.keyboard_mouse_controller import (
     KeyboardMouseController,
@@ -41,7 +42,10 @@ class PcControllerBase(ControllerBase):
         ControllerBase.__init__(self)
         self.standard_width: int = standard_width
         self.standard_height: int = standard_height
-        self.game_win: PcGameWindow = PcGameWindow(standard_width, standard_height)
+        self.game_win: PcGameWindow = platform_factory.create_game_window(
+            standard_width=standard_width,
+            standard_height=standard_height,
+        )
 
         self.keyboard_controller: KeyboardMouseController = (
             keyboard_mouse_controller

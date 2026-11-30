@@ -121,8 +121,18 @@ class ZContext(OneDragonContext):
         if self.game_account_config.platform == GamePlatformEnum.PC.value.value:
             if self.controller is not None:
                 self.controller.cleanup_after_app_shutdown()
-            from zzz_od.controller.zzz_pc_controller import ZPcController
-            self.controller: ZPcController = ZPcController(
+            from one_dragon.base.controller import platform_factory
+
+            if platform_factory.is_mac():
+                from zzz_od.controller.zzz_mac_controller import ZMacController
+
+                controller_cls = ZMacController
+            else:
+                from zzz_od.controller.zzz_pc_controller import ZPcController
+
+                controller_cls = ZPcController
+
+            self.controller = controller_cls(
                 game_config=self.game_config,
                 screenshot_method=self.env_config.screenshot_method,
                 standard_width=self.project_config.screen_standard_width,

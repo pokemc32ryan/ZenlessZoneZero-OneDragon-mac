@@ -228,3 +228,6 @@ class MacPcGameWindow:
         if rect is None or scaled_pos is None:
             return None
         return rect.left_top + scaled_pos
+
+
+MacGameWindow = MacPcGameWindow

@@ -37,6 +37,7 @@ class ScreenshotMethodEnum(Enum):
     PRINT_WINDOW = ConfigItem('Print Window', 'print_window')
     BITBLT = ConfigItem('BitBlt', 'bitblt')
     PIL = ConfigItem('PIL', 'pil')
+    QUARTZ = ConfigItem('Quartz', 'quartz')
 
 
 class EnvConfig(YamlConfig):

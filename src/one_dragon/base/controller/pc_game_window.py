@@ -238,9 +238,3 @@ class PcGameWindow:
         gp: Point | None = self.get_scaled_game_pos(game_pos)
         # 缺少一个屏幕边界判断 游戏窗口拖动后可能会超出整个屏幕
         return rect.left_top + gp if gp is not None else None
-
-
-if sys.platform == 'darwin':
-    from one_dragon.base.controller.mac_game_window import MacPcGameWindow
-
-    PcGameWindow = MacPcGameWindow

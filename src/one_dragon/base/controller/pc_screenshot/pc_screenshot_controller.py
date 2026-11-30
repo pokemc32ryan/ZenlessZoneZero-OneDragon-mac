@@ -18,7 +18,9 @@ if sys.platform == 'win32':
         PrintWindowScreencapper,
     )
 elif sys.platform == 'darwin':
-    import Quartz
+    from one_dragon.base.controller.mac.quartz_screencapper import (
+        MacQuartzScreencapper,
+    )
 
 
 class PcScreenshotController:
@@ -48,6 +50,12 @@ class PcScreenshotController:
                     game_win, standard_width, standard_height
                 ),
             })
+        elif sys.platform == 'darwin':
+            self.strategies.update({
+                ScreenshotMethodEnum.QUARTZ.value.value: MacQuartzScreencapper(
+                    game_win, standard_width, standard_height
+                ),
+            })
         self.active_strategy_name: str | None = None
         self._mac_screenshot_permission_warning_logged: bool = False
 
@@ -64,17 +72,6 @@ class PcScreenshotController:
         if not self.active_strategy_name and not independent:
             log.error("截图方法尚未初始化，请先调用 init_screenshot()")
             return None
-
-        if sys.platform == 'darwin':
-            if not Quartz.CGPreflightScreenCaptureAccess():
-                if not self._mac_screenshot_permission_warning_logged:
-                    log.error(
-                        'macOS 当前运行的一条龙进程没有屏幕录制权限；'
-                        '请在“系统设置 → 隐私权与安全性 → 屏幕与系统录音”中授权实际运行程序'
-                    )
-                    self._mac_screenshot_permission_warning_logged = True
-                return None
-            self._mac_screenshot_permission_warning_logged = False
 
         rect: Rect = self.game_win.win_rect
         if rect is None or rect.width <= 0 or rect.height <= 0:
@@ -170,7 +167,10 @@ class PcScreenshotController:
             ScreenshotMethodEnum.PRINT_WINDOW.value.value,
             ScreenshotMethodEnum.BITBLT.value.value,
             ScreenshotMethodEnum.PIL.value.value,
-        ] if sys.platform == 'win32' else [ScreenshotMethodEnum.PIL.value.value]
+        ] if sys.platform == 'win32' else [
+            ScreenshotMethodEnum.QUARTZ.value.value,
+            ScreenshotMethodEnum.PIL.value.value,
+        ]
 
         if method == ScreenshotMethodEnum.AUTO.value.value or method not in self.strategies:
             return default_priority.copy()
