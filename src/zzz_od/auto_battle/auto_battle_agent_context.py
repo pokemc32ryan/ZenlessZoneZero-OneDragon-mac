@@ -930,7 +930,8 @@ class AutoBattleAgentContext:
                     self.ctx.auto_battle_context.auto_op.is_running):
                     # 前台角色终结技可用，且配置已开启，且自动战斗正在运行
                     if update_time - self._last_ultimate_time > 2.0:  # 冷却时间2秒，防止重复释放
-                        log.info(f'检测到前台角色 {agent.agent_name} 终结技可用，增加状态[自定义-终结技被强制释放]')
+                        agent_name = agent.agent_name if agent is not None else '未知角色'
+                        log.info(f'检测到前台角色 {agent_name} 终结技可用，增加状态[自定义-终结技被强制释放]')
                         state_records.append(StateRecord('自定义-终结技被强制释放', update_time, is_clear=False))
                         self._last_ultimate_time = update_time
 

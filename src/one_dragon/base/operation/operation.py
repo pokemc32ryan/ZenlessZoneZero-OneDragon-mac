@@ -163,6 +163,11 @@ class Operation(OperationBase):
         """本轮指令的开始时间"""
 
         self._current_node_start_time: float | None = None
+
+        self._last_screen_thumb: np.ndarray | None = None
+        """上一次记录的画面缩略图，用于检测画面长时间未变化"""
+        self._screen_unchanged_since: float | None = None
+        """画面开始保持不变的时间戳"""
         """当前节点的开始运行时间"""
 
         self._current_node: OperationNode | None = None
@@ -511,6 +516,51 @@ class Operation(OperationBase):
         self.after_operation_done(op_result)
         return op_result
 
+    def _check_screen_unchanged_restart(self) -> OperationRoundResult | None:
+        """检测画面是否超过 5 分钟未变化，若未变化则强制重开游戏。
+
+        Returns:
+            OperationRoundResult | None: 触发重开时返回失败结果，否则返回 None。
+        """
+        if self.last_screenshot is None:
+            return None
+
+        thumb = self.last_screenshot[::30, ::30]
+        now = time.time()
+
+        if self._last_screen_thumb is None:
+            self._last_screen_thumb = thumb
+            self._screen_unchanged_since = now
+            return None
+
+        diff = float(np.mean(np.abs(thumb.astype(np.int16) - self._last_screen_thumb.astype(np.int16))))
+        if diff >= 2.0:
+            self._last_screen_thumb = thumb
+            self._screen_unchanged_since = now
+            return None
+
+        if self._screen_unchanged_since is None:
+            self._screen_unchanged_since = now
+            return None
+
+        if now - self._screen_unchanged_since < 300.0:
+            return None
+
+        log.warning('检测到画面超过5分钟未变化，准备重开游戏')
+        self._last_screen_thumb = None
+        self._screen_unchanged_since = None
+
+        if self.op_to_enter_game is None:
+            return self.round_fail('画面长时间未变化且未提供重开游戏方式')
+
+        self.ctx.controller.close_game()
+        time.sleep(5)
+        enter_result = self.op_to_enter_game.execute()
+        if not enter_result.success:
+            return self.round_fail(f'画面长时间未变化，重开游戏失败: {enter_result.status}')
+
+        return self.round_fail('画面长时间未变化，已重开游戏')
+
     def _execute_one_round(self) -> OperationRoundResult:
         """执行当前操作节点的一轮。
 
@@ -530,6 +580,9 @@ class Operation(OperationBase):
         if self._current_node.op_method is not None:
             if self._current_node.screenshot_before_round:
                 self.screenshot()
+            unchanged_result = self._check_screen_unchanged_restart()
+            if unchanged_result is not None:
+                return unchanged_result
             current_round_result: OperationRoundResult = self._current_node.op_method(self)
         elif self._current_node.op is not None:
             op_result = self._current_node.op.execute()
