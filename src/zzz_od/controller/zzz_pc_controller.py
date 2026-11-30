@@ -1,4 +1,3 @@
-import sys
 
 import pyautogui
 from cv2.typing import MatLike

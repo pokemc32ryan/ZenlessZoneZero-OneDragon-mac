@@ -9,8 +9,8 @@ import pyautogui
 from cv2.typing import MatLike
 from pynput import keyboard
 
-from one_dragon.base.controller.controller_base import ControllerBase
 from one_dragon.base.controller import platform_factory
+from one_dragon.base.controller.controller_base import ControllerBase
 from one_dragon.base.controller.mac.macos_vhid import MacVirtualHIDMouse
 from one_dragon.base.controller.pc_button import pc_button_utils
 from one_dragon.base.controller.pc_button.keyboard_mouse_controller import (
